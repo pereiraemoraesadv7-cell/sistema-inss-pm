@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pereira & Moraes — Acompanhamento INSS</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #F0F4F8; color: #1E293B; min-height: 100vh; }
+
+  /* ── HEADER ── */
+  .header { background: linear-gradient(135deg, #1B3A5C 0%, #2D5986 100%); color: white; padding: 0; }
+  .header-top { display: flex; align-items: center; gap: 14px; padding: 18px 32px 12px; }
+  .logo { width: 44px; height: 44px; background: white; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; color: #1B3A5C; flex-shrink: 0; }
+  .header-title h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.3px; }
+  .header-title p { font-size: 12px; opacity: 0.78; margin-top: 2px; }
+  .badge-interno { margin-left: auto; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); color: white; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; white-space: nowrap; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 0; padding: 0 32px; }
+  .tab { padding: 11px 22px; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.65); cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .tab:hover { color: rgba(255,255,255,0.9); }
+  .tab.active { color: white; border-bottom-color: #C9973B; font-weight: 700; }
+
+  /* ── MAIN ── */
+  .main { padding: 28px 32px; max-width: 900px; margin: 0 auto; }
+
+  /* ── CARD ── */
+  .card { background: white; border-radius: 14px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-bottom: 20px; }
+  .card-title { font-size: 15px; font-weight: 700; color: #1B3A5C; margin-bottom: 6px; }
+  .card-sub { font-size: 13px; color: #64748B; margin-bottom: 20px; }
+
+  /* ── FORM ROW ── */
+  .form-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .form-group { flex: 1; min-width: 180px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: #64748B; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .form-group input, .form-group select { width: 100%; padding: 10px 14px; border: 1.5px solid #E2E8F0; border-radius: 8px; font-size: 14px; color: #1E293B; background: white; transition: border 0.2s; outline: none; }
+  .form-group input:focus, .form-group select:focus { border-color: #1B3A5C; }
+
+  /* ── TIMELINE ── */
+  .timeline { display: flex; align-items: flex-start; gap: 0; margin: 24px 0; overflow-x: auto; padding-bottom: 8px; }
+  .step { display: flex; flex-direction: column; align-items: center; flex: 1; min-width: 80px; position: relative; cursor: pointer; }
+  .step-line { position: absolute; top: 18px; left: 50%; width: 100%; height: 3px; background: #E2E8F0; z-index: 0; }
+  .step:last-child .step-line { display: none; }
+  .step-circle { width: 36px; height: 36px; border-radius: 50%; border: 3px solid #E2E8F0; background: white; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #94A3B8; z-index: 1; position: relative; transition: all 0.25s; }
+  .step-label { font-size: 10px; color: #94A3B8; text-align: center; margin-top: 8px; font-weight: 500; max-width: 80px; line-height: 1.3; }
+  .step.done .step-circle { background: #16A34A; border-color: #16A34A; color: white; }
+  .step.done .step-label { color: #16A34A; font-weight: 600; }
+  .step.done .step-line { background: #16A34A; }
+  .step.current .step-circle { background: #1B3A5C; border-color: #1B3A5C; color: white; box-shadow: 0 0 0 4px rgba(27,58,92,0.18); }
+  .step.current .step-label { color: #1B3A5C; font-weight: 700; }
+  .step.next .step-circle { border-color: #C9973B; color: #C9973B; }
+  .step.next .step-label { color: #C9973B; }
+
+  /* LEGEND */
+  .legend { display: flex; gap: 18px; margin-top: 8px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #64748B; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .legend-dot.done { background: #16A34A; }
+  .legend-dot.current { background: #1B3A5C; }
+  .legend-dot.next { background: #C9973B; border: 2px solid #C9973B; }
+  .legend-dot.pending { background: #E2E8F0; border: 2px solid #94A3B8; }
+
+  /* ── SUBSTAGE SECTION ── */
+  .substage-section { background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 10px; padding: 18px; margin-top: 16px; }
+  .substage-title { font-size: 13px; font-weight: 700; color: #1B3A5C; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .substage-badge { background: #1B3A5C; color: white; font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+  .substage-desc { font-size: 12px; color: #64748B; margin-bottom: 14px; }
+  .substage-options { display: flex; flex-direction: column; gap: 8px; }
+  .substage-option { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 8px; border: 1.5px solid #E2E8F0; background: white; cursor: pointer; transition: all 0.18s; }
+  .substage-option:hover { border-color: #1B3A5C; background: #EEF3F8; }
+  .substage-option.selected { border-color: #1B3A5C; background: #EEF3F8; }
+  .substage-option input[type=radio] { margin-top: 3px; accent-color: #1B3A5C; flex-shrink: 0; }
+  .substage-option .opt-label { font-size: 13px; font-weight: 600; color: #1E293B; }
+  .substage-option .opt-desc { font-size: 12px; color: #64748B; margin-top: 2px; }
+
+  /* ── GENERATE BTN ── */
+  .btn-gerar { width: 100%; margin-top: 20px; padding: 14px; background: linear-gradient(135deg, #1B3A5C, #2D5986); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-gerar:hover { opacity: 0.92; }
+  .btn-gerar:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── MESSAGE OUTPUT ── */
+  .msg-output { margin-top: 20px; display: none; }
+  .msg-output.show { display: block; }
+  .msg-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .msg-header-label { font-size: 13px; font-weight: 700; color: #1B3A5C; }
+  .btn-copiar { background: #C9973B; color: white; border: none; padding: 8px 18px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: opacity 0.2s; }
+  .btn-copiar:hover { opacity: 0.88; }
+  .btn-copiar.copiado { background: #16A34A; }
+  .msg-box { background: #ECF5E5; border: 1.5px solid #D1E7C7; border-radius: 10px; padding: 18px; font-size: 13.5px; line-height: 1.7; color: #1E293B; white-space: pre-wrap; font-family: 'Segoe UI', Arial, sans-serif; max-height: 420px; overflow-y: auto; }
+
+  /* ── SEARCH (Tab 2) ── */
+  .search-box { width: 100%; padding: 12px 16px; border: 1.5px solid #E2E8F0; border-radius: 10px; font-size: 14px; outline: none; margin-bottom: 16px; }
+  .search-box:focus { border-color: #1B3A5C; }
+  .search-result { padding: 14px; border-radius: 8px; border: 1.5px solid #E2E8F0; background: white; margin-bottom: 10px; cursor: default; }
+  .search-result:hover { border-color: #C9973B; background: #FFF8F0; }
+  .sr-stage { font-size: 11px; color: #C9973B; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .sr-name { font-size: 14px; font-weight: 700; color: #1B3A5C; margin: 4px 0; }
+  .sr-desc { font-size: 13px; color: #475569; }
+  .no-results { text-align: center; color: #94A3B8; padding: 32px; font-size: 14px; }
+
+  /* ── GLOSSÁRIO (Tab 3) ── */
+  .glossario-item { border-left: 4px solid #C9973B; padding: 12px 16px; background: white; border-radius: 0 8px 8px 0; margin-bottom: 10px; }
+  .glossario-term { font-size: 14px; font-weight: 700; color: #1B3A5C; margin-bottom: 4px; }
+  .glossario-def { font-size: 13px; color: #475569; line-height: 1.6; }
+
+  /* ── REGRAS (Tab 4) ── */
+  .regra-card { border-radius: 10px; overflow: hidden; margin-bottom: 16px; border: 1.5px solid #E2E8F0; }
+  .regra-header { background: #1B3A5C; color: white; padding: 12px 18px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .regra-body { background: white; padding: 16px 18px; }
+  .regra-item { font-size: 13px; color: #475569; padding: 6px 0; border-bottom: 1px solid #F1F5F9; display: flex; align-items: flex-start; gap: 8px; line-height: 1.5; }
+  .regra-item:last-child { border-bottom: none; }
+  .regra-bullet { color: #C9973B; font-weight: 900; flex-shrink: 0; margin-top: 1px; }
+  .regra-alert { background: #FFF8E7; border: 1.5px solid #C9973B; border-radius: 8px; padding: 12px 14px; margin-top: 12px; font-size: 13px; color: #92400E; }
+
+  /* SECTION DIVIDER */
+  .section-divider { font-size: 12px; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.8px; margin: 20px 0 10px; display: flex; align-items: center; gap: 10px; }
+  .section-divider::after { content: ''; flex: 1; height: 1px; background: #E2E8F0; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 40px 20px; color: #94A3B8; }
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* PAGE VISIBILITY */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  @media (max-width: 600px) {
+    .main { padding: 16px; }
+    .tabs { padding: 0 16px; overflow-x: auto; }
+    .header-top { padding: 14px 16px 10px; }
+    .form-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<div class="header">
+  <div class="header-top">
+    <div class="logo">P&M</div>
+    <div class="header-title">
+      <h1>Pereira & Moraes</h1>
+      <p>Advocacia Previdenciária — Acompanhamento de Processos INSS</p>
+    </div>
+    <div class="badge-interno">USO INTERNO</div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="showPage('linha')">📋 Linha do Processo</div>
+    <div class="tab" onclick="showPage('busca')">🔍 Busca de Situações</div>
+    <div class="tab" onclick="showPage('glossario')">📖 Glossário</div>
+    <div class="tab" onclick="showPage('regras')">⚖️ Regras de Atendimento</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════ -->
+<!-- TAB 1 — LINHA DO PROCESSO           -->
+<!-- ════════════════════════════════════ -->
+<div class="main">
+<div id="page-linha" class="page active">
+
+  <div class="card">
+    <div class="card-title">Onde o cliente está no processo</div>
+    <div class="card-sub">Selecione a etapa atual para gerar a mensagem de atualização para o WhatsApp</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nome do Cliente</label>
+        <input type="text" id="nomeCliente" placeholder="Ex: Maria da Silva" oninput="onFormChange()">
+      </div>
+      <div class="form-group">
+        <label>Etapa Atual</label>
+        <select id="etapaSelect" onchange="onEtapaChange()">
+          <option value="">— Selecione a etapa —</option>
+          <option value="1">1. Requerimento INSS</option>
+          <option value="2">2. Perícia Administrativa</option>
+          <option value="3">3. Recurso Administrativo</option>
+          <option value="4">4. Ação Judicial</option>
+          <option value="5">5. Instrução Judicial</option>
+          <option value="6">6. Sentença</option>
+          <option value="7">7. Recurso / 2ª Instância</option>
+          <option value="8">8. Execução e Pagamento</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Atendente</label>
+        <select id="atendenteSelect">
+          <option value="Milena">Milena</option>
+          <option value="Samara">Samara</option>
+          <option value="Equipe Pereira & Moraes">Geral</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="timeline" id="timeline">
+      <div class="step pending" id="step-1" onclick="selectStep(1)">
+        <div class="step-line"></div>
+        <div class="step-circle">1</div>
+        <div class="step-label">Requerimento INSS</div>
+      </div>
+      <div class="step pending" id="step-2" onclick="selectStep(2)">
+        <div class="step-line"></div>
+        <div class="step-circle">2</div>
+        <div class="step-label">Perícia Admin.</div>
+      </div>
+      <div class="step pending" id="step-3" onclick="selectStep(3)">
+        <div class="step-line"></div>
+        <div class="step-circle">3</div>
+        <div class="step-label">Recurso Admin.</div>
+      </div>
+      <div class="step pending" id="step-4" onclick="selectStep(4)">
+        <div class="step-line"></div>
+        <div class="step-circle">4</div>
+        <div class="step-label">Ação Judicial</div>
+      </div>
+      <div class="step pending" id="step-5" onclick="selectStep(5)">
+        <div class="step-line"></div>
+        <div class="step-circle">5</div>
+        <div class="step-label">Instrução Judicial</div>
+      </div>
+      <div class="step pending" id="step-6" onclick="selectStep(6)">
+        <div class="step-line"></div>
+        <div class="step-circle">6</div>
+        <div class="step-label">Sentença</div>
+      </div>
+      <div class="step pending" id="step-7" onclick="selectStep(7)">
+        <div class="step-line"></div>
+        <div class="step-circle">7</div>
+        <div class="step-label">Recurso / 2ª Inst.</div>
+      </div>
+      <div class="step pending" id="step-8" onclick="selectStep(8)">
+        <div class="step-circle">8</div>
+        <div class="step-label">Execução e Pagamento</div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot done"></div>Concluída</div>
+      <div class="legend-item"><div class="legend-dot current"></div>Etapa atual</div>
+      <div class="legend-item"><div class="legend-dot next"></div>Próxima etapa</div>
+      <div class="legend-item"><div class="legend-dot pending"></div>Aguardando</div>
+    </div>
+
+    <!-- SUBSTAGE SECTION -->
+    <div id="substageSection" style="display:none;">
+      <div class="substage-section" id="substageContent"></div>
+    </div>
+
+    <button class="btn-gerar" id="btnGerar" onclick="gerarMensagem()" disabled>
+      💬 Gerar Mensagem para WhatsApp
+    </button>
+
+    <!-- MESSAGE OUTPUT -->
+    <div class="msg-output" id="msgOutput">
+      <div class="msg-header">
+        <div class="msg-header-label">✅ Mensagem pronta — copie e envie no WhatsApp</div>
+        <button class="btn-copiar" id="btnCopiar" onclick="copiarMensagem()">📋 Copiar mensagem</button>
+      </div>
+      <div class="msg-box" id="msgBox"></div>
+    </div>
+  </div>
+
+</div><!-- end page-linha -->
+
+<!-- ════════════════════════════════════ -->
+<!-- TAB 2 — BUSCA DE SITUAÇÕES          -->
+<!-- ════════════════════════════════════ -->
+<div id="page-busca" class="page">
+  <div class="card">
+    <div class="card-title">🔍 Busca de Situações</div>
+    <div class="card-sub">Digite uma palavra para encontrar a situação do processo e o que explicar ao cliente</div>
+    <input type="text" class="search-box" id="searchInput" placeholder="Ex: sentença, perícia, recurso, pagamento..." oninput="buscar()">
+    <div id="searchResults"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════ -->
+<!-- TAB 3 — GLOSSÁRIO                   -->
+<!-- ════════════════════════════════════ -->
+<div id="page-glossario" class="page">
+  <div class="card">
+    <div class="card-title">📖 Glossário — Termos em Linguagem Simples</div>
+    <div class="card-sub">Explicações dos termos jurídicos para usar no atendimento</div>
+    <div id="glossarioContent"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════ -->
+<!-- TAB 4 — REGRAS DE ATENDIMENTO       -->
+<!-- ════════════════════════════════════ -->
+<div id="page-regras" class="page">
+  <div id="regrasContent"></div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+// ══════════════════════════════════════════════
+// DATA — ETAPAS E SUB-ETAPAS
+// ══════════════════════════════════════════════
+const dados = {
+  1: {
+    nome: "Requerimento INSS",
+    descricao: "Pedido do benefício protocolado diretamente no INSS",
+    subs: [
+      {
+        id: "1a", nome: "Em análise pelo INSS",
+        desc: "O pedido foi feito e está sendo avaliado pelo INSS",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\nPassando para te dar um retorno sobre o seu processo. 😊\n\n📋 *SITUAÇÃO ATUAL: Requerimento em Análise*\n\nSeu pedido de benefício foi protocolado no INSS e está sendo analisado pelos servidores.\n\n*O que isso significa:*\nO INSS está verificando todos os seus documentos e informações. Esse processo leva alguns meses, dependendo da demanda do INSS no momento.\n\n*O que você precisa fazer agora:*\nNada! Pode ficar tranquilo(a). Estamos acompanhando tudo por aqui e te avisaremos qualquer novidade.\n\n*O que vem pela frente:*\nO INSS irá dar uma resposta sobre o pedido — podendo aprovar, pedir mais documentos ou negar (se negar, já temos como recorrer).\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "1b", nome: "Exigência — INSS pediu documentos",
+        desc: "O INSS solicitou documentos adicionais — prazo para enviar",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n⚠️ *ATENÇÃO — Exigência do INSS*\n\nO INSS está pedindo documentos adicionais para continuar analisando o seu pedido. Isso é normal e acontece com frequência!\n\n*O que isso significa:*\nO INSS precisa de mais informações para tomar a decisão. Existe um *prazo* para entregar esses documentos — se não cumprirmos, o pedido pode ser cancelado.\n\n*O que precisamos fazer:*\nEntrar em contato conosco o quanto antes para te explicar quais documentos são necessários e como providenciá-los.\n\n📞 *Por favor, responda essa mensagem ou nos ligue assim que possível.* É importante agir rápido para não perder o prazo!\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "1c", nome: "Indeferido — seguindo para Recurso",
+        desc: "O INSS negou o benefício — vamos recorrer administrativamente",
+        msg: (n, a) => `Olá, *${n}*.\n\nPassando para te dar um retorno sobre o seu processo.\n\n❌ *SITUAÇÃO ATUAL: Pedido Negado pelo INSS*\n\nInfelizmente, o INSS negou o pedido de benefício nessa primeira análise. Sabemos que essa não é a notícia que você esperava, e entendemos que pode ser frustrante.\n\n*O que acontece agora:*\nEsse resultado abre caminho para o *Recurso Administrativo* — a contestação formal da decisão do INSS. É o próximo passo do processo e já estamos providenciando.\n\n*O que você precisa saber:*\nO recurso precisa ser preparado com cuidado para apresentar os melhores argumentos em defesa do seu direito. Vamos trabalhar nisso com atenção.\n\n*O que você precisa fazer:*\nAguardar nosso contato. Assim que o recurso estiver pronto, te informamos.\n\nEstamos trabalhando pelo seu direito.\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "1d", nome: "Aguardando agendamento de perícia",
+        desc: "O INSS aceitou o pedido e vai agendar perícia médica",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n✅ *Boa notícia! Próxima etapa: Perícia Médica*\n\nSeu pedido foi aceito pelo INSS e eles vão agendar uma *perícia médica* para avaliar sua situação de saúde.\n\n*O que isso significa:*\nVocê precisará comparecer a uma consulta médica marcada pelo INSS. O médico perito avaliará se você tem direito ao benefício.\n\n*Quando sair o agendamento, te avisamos imediatamente!*\n\n*Dica importante:*\nSepare todos os seus documentos médicos (laudos, exames, receitas, atestados). Eles serão muito importantes na perícia!\n\n— *${a}* | Pereira & Moraes`
+      }
+    ]
+  },
+  2: {
+    nome: "Perícia Administrativa",
+    descricao: "Avaliação médica realizada pelo perito do INSS",
+    subs: [
+      {
+        id: "2a", nome: "Perícia agendada — data marcada",
+        desc: "O INSS marcou a data da perícia médica",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n📅 *ATENÇÃO — Perícia Médica Agendada!*\n\nSua perícia médica foi marcada pelo INSS!\n\n*É fundamental que você compareça na data e horário marcados.* Se não for, o processo pode ser cancelado.\n\n*O que levar na perícia:*\n• Documento de identidade com foto (RG ou CNH)\n• CPF\n• Cartão do INSS ou número do NIT/PIS\n• *Todos* os laudos, exames e atestados médicos que tiver\n• Receitas médicas atuais\n\n*O que acontece na perícia:*\nUm médico do INSS vai te examinar e avaliar se a sua condição de saúde justifica o benefício pedido. Conte tudo com sinceridade — não exagere nem minimize.\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "2b", nome: "Perícia realizada — aguardando resultado",
+        desc: "O cliente já fez a perícia, aguardando decisão do INSS",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n📋 *SITUAÇÃO ATUAL: Aguardando Resultado da Perícia*\n\nVocê já realizou a perícia médica — agora é aguardar!\n\n*O que está acontecendo:*\nO médico perito elaborou um laudo com base na sua consulta. O INSS está analisando esse laudo para tomar a decisão sobre o seu benefício.\n\n*Quanto tempo demora:*\nNormalmente entre alguns dias e algumas semanas. Estamos acompanhando de perto.\n\n*Assim que o resultado sair, te avisamos imediatamente!*\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "2c", nome: "Perícia aprovada — benefício concedido",
+        desc: "O INSS aprovou após a perícia e vai conceder o benefício",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n🎉 *Ótima notícia! Perícia Aprovada!*\n\nO médico perito avaliou sua situação e o INSS aprovou o resultado. Seu benefício deverá ser concedido em breve!\n\n*O que acontece agora:*\nO INSS vai formalizar a concessão do benefício e começar os pagamentos. Normalmente em algumas semanas.\n\n*Fique de olho no seu banco* — o benefício será depositado diretamente na sua conta.\n\nVamos continuar acompanhando para garantir que tudo saia certinho.\n\nParabéns! 🎊\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "2d", nome: "Perícia negada — seguindo para Recurso",
+        desc: "O perito negou — vamos recorrer da decisão",
+        msg: (n, a) => `Olá, *${n}*.\n\nPassando para te dar um retorno sobre o resultado da perícia.\n\n❌ *SITUAÇÃO ATUAL: Perícia Negada pelo INSS*\n\nInfelizmente o médico perito do INSS não reconheceu seu direito ao benefício nessa avaliação. Entendemos que essa notícia é difícil, e lamentamos que a perícia não tenha tido o resultado esperado.\n\n*O que acontece agora:*\nA decisão do perito abre caminho para o *Recurso Administrativo* — a contestação formal dentro do próprio INSS. É o próximo passo do processo e já estamos providenciando.\n\n*O que estamos fazendo:*\nEstamos preparando o recurso com os documentos médicos do seu caso para contestar a decisão do perito.\n\n*O que você precisa fazer:*\nAguardar nosso contato. Assim que o recurso estiver pronto, te informamos.\n\nEstamos trabalhando pelo seu direito.\n\n— *${a}* | Pereira & Moraes`
+      }
+    ]
+  },
+  3: {
+    nome: "Recurso Administrativo",
+    descricao: "Contestação da decisão do INSS dentro da própria autarquia",
+    subs: [
+      {
+        id: "3a", nome: "Recurso enviado — aguardando análise",
+        desc: "O recurso foi protocolado, aguardando julgamento",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n📋 *SITUAÇÃO ATUAL: Recurso Administrativo em Análise*\n\nEntramos com o *Recurso Administrativo* junto ao INSS, contestando formalmente a decisão que negou seu benefício.\n\n*O que isso significa:*\nEstamos pedindo que o próprio INSS revise a decisão. É uma fase dentro do processo administrativo, antes de ir para a Justiça.\n\n*Quanto tempo demora:*\nEssa análise pode levar alguns meses. Estamos acompanhando e te avisamos qualquer movimentação.\n\n*O que você precisa fazer:*\nAguardar. Não é necessário comparecer a nenhum lugar por enquanto.\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "3b", nome: "Em análise na Junta de Recursos (JRPS/CRPS)",
+        desc: "O recurso chegou na Junta de Recursos da Previdência Social",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n📋 *SITUAÇÃO ATUAL: Recurso na Junta de Recursos*\n\nSeu recurso chegou à *Junta de Recursos da Previdência Social*, que é o órgão responsável por analisar os recursos dentro do INSS.\n\n*O que isso significa:*\nUma equipe especializada está analisando o seu caso para decidir se o benefício deve ser concedido. Esse é um julgamento interno do INSS.\n\n*Estamos acompanhando de perto* e te avisamos quando a decisão sair.\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "3c", nome: "Recurso deferido — benefício aprovado!",
+        desc: "O INSS reconheceu o direito pelo recurso — benefício concedido",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n🎉 *Excelente notícia! Recurso Deferido!*\n\nO INSS reconheceu o erro e *aprovou seu benefício* após análise do recurso!\n\n*O que acontece agora:*\nO benefício será concedido formalmente e os pagamentos terão início em breve. O INSS também deverá pagar os valores *retroativos* — ou seja, os meses que passaram desde que você tinha direito.\n\n*Fique de olho:*\n• No seu banco, para os depósitos\n• No INSS (pelo Meu INSS ou 135) para confirmar o início\n\nVamos continuar acompanhando para garantir que tudo saia como esperado.\n\nParabéns! Valeu a persistência! 🎊💪\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "3d", nome: "Recurso indeferido — seguindo para Ação Judicial",
+        desc: "O INSS manteve a negativa — vamos para a Justiça Federal",
+        msg: (n, a) => `Olá, *${n}*.\n\nPassando para te dar um retorno sobre o seu processo.\n\n❌ *SITUAÇÃO ATUAL: Recurso Administrativo Indeferido*\n\nO INSS manteve a decisão de negar o benefício mesmo após o recurso administrativo. Sabemos que essa não é a notícia esperada, e compreendemos que pode ser desgastante chegar até aqui.\n\n*O que acontece agora:*\nEsgotamos as possibilidades dentro do próprio INSS. O próximo passo é levar o caso à *Justiça Federal*, onde um juiz independente — que não é funcionário do INSS — vai analisar o seu direito com imparcialidade.\n\n*O que estamos fazendo:*\nEstamos preparando a *Ação Judicial* para protocolar na Justiça Federal. Te avisamos quando for protocolada.\n\n*O que você precisa fazer:*\nAguardar nosso contato. Estaremos em breve com mais informações.\n\nEstamos do seu lado nessa etapa.\n\n— *${a}* | Pereira & Moraes`
+      }
+    ]
+  },
+  4: {
+    nome: "Ação Judicial",
+    descricao: "Processo na Justiça Federal contra o INSS",
+    subs: [
+      {
+        id: "4a", nome: "Ação protocolada — aguardando juiz",
+        desc: "A ação judicial foi enviada, aguardando distribuição ao juiz",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n⚖️ *SITUAÇÃO ATUAL: Ação Judicial Protocolada*\n\nA *Ação Judicial* foi protocolada na Justiça Federal! O caso agora está nas mãos do Poder Judiciário.\n\n*O que isso significa:*\nUm juiz será sorteado para analisar o seu processo. Isso se chama "distribuição". Após isso, o INSS será notificado e terá prazo para se defender.\n\n*Quanto tempo demora:*\nOs processos judiciais têm seus próprios prazos, que podem levar meses. Estamos acompanhando cada movimentação.\n\n*Você não precisa ir a nenhum lugar agora.*\nCaso seja necessário comparecer a alguma audiência ou perícia, te avisamos com antecedência.\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "4b", nome: "INSS notificado — aguardando resposta",
+        desc: "O juiz notificou o INSS, que tem prazo para se manifestar",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n⚖️ *SITUAÇÃO ATUAL: INSS Notificado*\n\nO juiz do seu processo notificou o INSS formalmente. O INSS agora tem prazo para apresentar a defesa dele.\n\n*O que isso significa:*\nO processo está andando normalmente. Após a resposta do INSS, o juiz vai analisar os argumentos dos dois lados.\n\n*Você não precisa fazer nada agora.*\nEstamos acompanhando tudo e te avisamos quando tiver novidade.\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "4c", nome: "Em instrução — possível audiência ou perícia",
+        desc: "O juiz está instruindo o processo — pode haver audiências",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n⚖️ *SITUAÇÃO ATUAL: Instrução do Processo*\n\nSeu processo está na fase de *instrução judicial*, onde o juiz reúne todas as informações para tomar a decisão.\n\n*O que pode acontecer nessa fase:*\n• O juiz pode pedir uma *perícia médica judicial* (feita por perito do Tribunal, não do INSS)\n• Pode convocar audiência\n• Pode pedir documentos adicionais\n\n*Se alguma dessas situações acontecer, te avisamos imediatamente!*\n\nÉ importante ficar com o telefone em dia e responder nossas mensagens com rapidez nessa fase.\n\n— *${a}* | Pereira & Moraes`
+      }
+    ]
+  },
+  5: {
+    nome: "Instrução Judicial",
+    descricao: "Fase de coleta de provas — inclui possível perícia judicial",
+    subs: [
+      {
+        id: "5a", nome: "Perícia judicial agendada",
+        desc: "O juiz determinou perícia médica — fundamental comparecer",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n⚠️ *MUITO IMPORTANTE — Perícia Judicial Agendada!*\n\nO juiz do seu processo determinou uma *Perícia Médica Judicial*. Essa é uma etapa decisiva!\n\n*A Perícia Judicial é diferente da do INSS:*\nEssa perícia é feita por um médico perito do Tribunal — ele é independente e seu laudo vai diretamente para o juiz decidir.\n\n*É fundamental que você compareça!*\nFaltar à perícia judicial pode resultar no encerramento do processo sem julgamento.\n\n*O que levar:*\n• Documento de identidade com foto\n• Todos os laudos, exames e atestados médicos\n• Receitas médicas atuais\n• Histórico de internações, se houver\n\n*Se tiver dificuldade para comparecer (mobilidade, saúde), nos avise imediatamente!*\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "5b", nome: "Perícia judicial realizada — aguardando laudo",
+        desc: "O cliente fez a perícia judicial, aguardando laudo do perito",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n⚖️ *SITUAÇÃO ATUAL: Aguardando Laudo da Perícia Judicial*\n\nVocê já realizou a perícia médica judicial — agora é aguardar o laudo do perito!\n\n*O que está acontecendo:*\nO médico perito do Tribunal está elaborando o *laudo pericial*, que é o relatório que ele vai entregar ao juiz com a opinião médica sobre seu caso.\n\n*Por que é tão importante:*\nO laudo pericial é uma das principais provas do processo. Os juízes costumam seguir a conclusão do perito na maioria dos casos.\n\n*Assim que o laudo for entregue ao juízo, te avisamos!*\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "5c", nome: "Laudo pericial favorável",
+        desc: "O perito concluiu favoravelmente — aguardando sentença",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n🎉 *Ótima notícia — Laudo Favorável!*\n\nO *laudo do perito médico* foi *favorável ao seu caso*! Isso é muito positivo!\n\n*O que isso significa:*\nO médico perito reconheceu que você tem direito ao benefício com base no seu estado de saúde. Esse laudo vai para o juiz como prova principal.\n\n*O que vem agora:*\nO juiz vai analisar o laudo e todos os documentos do processo para proferir a *Sentença* (a decisão final). Com o laudo favorável, as chances são muito boas!\n\n*Aguardamos a sentença juntos!*\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "5d", nome: "Laudo pericial desfavorável",
+        desc: "O perito não reconheceu — mas o juiz tem autonomia para decidir diferente",
+        msg: (n, a) => `Olá, *${n}*.\n\nPassando para te dar um retorno sobre o laudo pericial.\n\n❌ *SITUAÇÃO ATUAL: Laudo Pericial Desfavorável*\n\nO laudo do perito médico não foi favorável ao seu caso nessa avaliação. Entendemos que essa é uma notícia difícil, e não queremos minimizar o que você está sentindo.\n\n*O que isso significa na prática:*\nO laudo é a opinião do perito — mas não é a decisão final do processo. O *juiz tem autonomia para decidir diferente do perito*, especialmente quando há documentos médicos que contrariam o laudo.\n\n*O que estamos fazendo:*\nEstamos analisando o laudo com cuidado para apresentar ao juiz os argumentos e documentos que sustentam o seu direito, mesmo diante desse resultado.\n\n*O que você precisa fazer:*\nAguardar. Vamos te informar sobre os próximos passos assim que tivermos mais a comunicar.\n\nEstamos trabalhando pelo seu direito.\n\n— *${a}* | Pereira & Moraes`
+      }
+    ]
+  },
+  6: {
+    nome: "Sentença",
+    descricao: "Decisão do juiz de 1ª instância",
+    subs: [
+      {
+        id: "6a", nome: "Sentença favorável — benefício concedido!",
+        desc: "O juiz decidiu a favor — INSS foi condenado a conceder o benefício",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n🎉🎊 *PARABÉNS — Sentença Favorável!*\n\nO juiz do seu processo proferiu a *Sentença* e decidiu *a seu favor*!\n\n*O que isso significa:*\nO INSS foi condenado pela Justiça a conceder o seu benefício. A lei e a justiça reconheceram o seu direito!\n\n*O que acontece agora:*\nPassamos para a fase de *Execução*, onde faremos os cálculos dos valores devidos — incluindo os meses em atraso desde a data em que você tinha direito.\n\n*Quando você começa a receber:*\nApós os cálculos e o trâmite judicial, o pagamento será feito. Vamos te explicar todos os detalhes quando chegarmos nessa etapa.\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "6b", nome: "Sentença parcial — parte do pedido concedida",
+        desc: "O juiz concedeu parte — vamos analisar se vale recorrer",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n📋 *SITUAÇÃO ATUAL: Sentença Parcial*\n\nO juiz proferiu a sentença e concedeu *parte do seu pedido*.\n\n*O que isso significa:*\nAlguns dos direitos pedidos foram reconhecidos pelo juiz, mas não todos. Estamos analisando exatamente o que foi concedido e o que não foi.\n\n*O que estamos avaliando:*\nSe vale a pena entrar com *Recurso* para tentar obter a parte que não foi concedida — isso depende de cada caso e precisamos avaliar com cuidado.\n\n*Em breve entraremos em contato* para te explicar em detalhes a decisão e o que fazer.\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "6c", nome: "Sentença desfavorável — seguindo para 2ª Instância",
+        desc: "O juiz negou — vamos recorrer ao Tribunal Regional Federal",
+        msg: (n, a) => `Olá, *${n}*.\n\nPassando para te dar um retorno sobre o seu processo.\n\n❌ *SITUAÇÃO ATUAL: Sentença Desfavorável — Seguindo para Recurso*\n\nO juiz de 1ª instância não decidiu a nosso favor nessa sentença. Sabemos que essa é uma notícia pesada, especialmente depois de tanto tempo de processo, e lamentamos que o resultado não tenha sido o esperado.\n\n*O que acontece agora:*\nA decisão não é definitiva. A Justiça tem *duas instâncias*. Vamos recorrer ao *Tribunal Regional Federal*, um colegiado de juízes que vai revisar essa decisão de forma independente.\n\n*O que estamos fazendo:*\nEstamos preparando o *Recurso* para enviar ao Tribunal. Te avisamos quando for protocolado.\n\n*O que você precisa fazer:*\nAguardar nosso contato. Informaremos cada passo daqui pra frente.\n\nEstamos ao seu lado.\n\n— *${a}* | Pereira & Moraes`
+      }
+    ]
+  },
+  7: {
+    nome: "Recurso / 2ª Instância",
+    descricao: "Revisão pelo Tribunal Regional Federal (TRF)",
+    subs: [
+      {
+        id: "7a", nome: "Recurso enviado ao Tribunal (TRF)",
+        desc: "O recurso foi protocolado no TRF — aguardando julgamento",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n⚖️ *SITUAÇÃO ATUAL: Recurso no Tribunal Regional Federal*\n\nO *Recurso* foi enviado ao *Tribunal Regional Federal (TRF)*, que é a instância superior à do juiz que analisou seu caso.\n\n*O que isso significa:*\nUm grupo de juízes (chamado de câmara ou turma) vai revisar toda a decisão anterior. Eles analisam o caso do início, verificando se o juiz de baixo aplicou a lei corretamente.\n\n*Quanto tempo demora:*\nOs Tribunais têm uma demanda grande de processos. Pode levar alguns meses. Estamos acompanhando.\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "7b", nome: "Em análise no Tribunal",
+        desc: "O TRF está analisando o recurso",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n⚖️ *SITUAÇÃO ATUAL: Processo em Análise no Tribunal*\n\nSeu processo está sendo analisado pelos juízes do *Tribunal Regional Federal*.\n\n*O que está acontecendo:*\nA câmara de juízes está revisando todo o processo — os documentos, os laudos médicos e os argumentos jurídicos.\n\n*Assim que o resultado sair, te avisamos imediatamente!*\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "7c", nome: "Acórdão favorável — Tribunal deu razão!",
+        desc: "O TRF reverteu e decidiu a favor — seguindo para execução",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n🎉🎊 *Excelente notícia — Tribunal Decidiu a Seu Favor!*\n\nO *Tribunal Regional Federal* analisou seu caso e decidiu que você tem *razão*! O benefício foi reconhecido!\n\n*O que isso significa:*\nA decisão do Tribunal é muito forte — agora o INSS tem obrigação legal de conceder seu benefício e pagar os valores devidos desde o início.\n\n*O que acontece agora:*\nEntramos na fase de *Execução e Pagamento* — vamos calcular todos os valores que o INSS te deve, incluindo os meses em atraso.\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "7d", nome: "Acórdão desfavorável — analisando recursos superiores",
+        desc: "O TRF manteve a negativa — verificando possibilidade de recurso especial/extraordinário",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\nPassando para te dar um retorno sobre o seu processo.\n\n📋 *SITUAÇÃO ATUAL: Analisando Próximos Passos*\n\nO Tribunal Regional Federal manteve a decisão contrária ao seu benefício.\n\n*Estamos analisando cuidadosamente* se há possibilidade de levar o caso para instâncias superiores (como o Superior Tribunal de Justiça ou o Supremo Tribunal Federal), dependendo das questões jurídicas envolvidas.\n\n*Em breve entraremos em contato* para te explicar os próximos passos com mais detalhes.\n\nNão tome nenhuma decisão antes de conversar conosco! ⚖️\n\n— *${a}* | Pereira & Moraes`
+      }
+    ]
+  },
+  8: {
+    nome: "Execução e Pagamento",
+    descricao: "Fase final — cálculo e recebimento dos valores devidos",
+    subs: [
+      {
+        id: "8a", nome: "Fase de cálculo dos valores",
+        desc: "Estamos calculando os valores devidos pelo INSS",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n💰 *SITUAÇÃO ATUAL: Calculando os Valores Devidos*\n\nA batalha judicial foi vencida! Agora estamos na fase de calcular *quanto o INSS deve pagar*.\n\n*O que estamos calculando:*\n• O benefício mensal que você vai receber daqui para frente\n• Os *atrasados* — os meses desde a data em que você já tinha direito\n• Correção monetária e juros legais sobre os atrasados\n\n*Esse cálculo é importante* e precisa ser feito com cuidado para garantir que você receba tudo que tem direito — sem pagar imposto a mais do que o necessário.\n\nAssim que os cálculos ficarem prontos, te explicamos tudo! 😊💰\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "8b", nome: "Precatório ou RPV expedido",
+        desc: "O pedido de pagamento foi enviado para o Tesouro — aguardando depósito",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n💰 *SITUAÇÃO ATUAL: Pagamento em Processamento*\n\nOs cálculos foram aprovados pelo juiz e o pedido de pagamento foi expedido!\n\n*Existe um detalhe importante:*\n\n✅ *RPV (Requisição de Pequeno Valor):* Para valores menores. O pagamento costuma sair em *alguns meses*.\n\n✅ *Precatório:* Para valores maiores. Tem uma fila de pagamento anual e pode demorar *mais tempo*.\n\n*Vamos te explicar qual é o seu caso e o prazo estimado.*\n\n— *${a}* | Pereira & Moraes`
+      },
+      {
+        id: "8c", nome: "Pagamento realizado — processo encerrado!",
+        desc: "O INSS realizou o pagamento — processo concluído com sucesso",
+        msg: (n, a) => `Olá, *${n}*! Tudo bem?\n\n🎉🎊 *Processo Concluído com Sucesso!*\n\nO pagamento foi realizado e seu processo chegou ao *fim com vitória*!\n\n*O que foi conquistado:*\n• Seu benefício mensal junto ao INSS está ativo\n• Os valores atrasados foram pagos\n• Seu direito foi reconhecido pela Justiça\n\n*Dicas importantes agora:*\n• Guarde todos os documentos do processo\n• Confira o extrato da sua conta no banco\n• Se tiver qualquer dúvida sobre o valor recebido, entre em contato\n\nFoi uma jornada, mas valeu cada passo! Foi uma honra defender o seu direito. 🙏\n\nConte sempre com o escritório Pereira & Moraes! 😊\n\n— *${a}* | Pereira & Moraes`
+      }
+    ]
+  }
+};
+
+// ══════════════════════════════════════════════
+// GLOSSÁRIO
+// ══════════════════════════════════════════════
+const glossario = [
+  { termo: "Acórdão", def: "A decisão final de um Tribunal (grupo de juízes). Diferente da sentença, que é de um juiz só, o acórdão é assinado por vários juízes." },
+  { termo: "Ação Judicial", def: "O processo aberto na Justiça para exigir um direito que o INSS negou administrativamente. É como levar o problema para um juiz independente resolver." },
+  { termo: "Atrasados (Retroativos)", def: "Os valores que o INSS deve pagar referentes aos meses passados, desde quando o cliente já tinha direito ao benefício, mas não recebia." },
+  { termo: "Auxílio-doença / Auxílio por Incapacidade", def: "Benefício pago a quem está doente ou acidentado e não pode trabalhar temporariamente. Precisa de perícia médica do INSS para comprovar a incapacidade." },
+  { termo: "BPC / LOAS", def: "Benefício de Prestação Continuada — pago a idosos acima de 65 anos ou pessoas com deficiência em situação de baixa renda. Não precisa ter trabalhado." },
+  { termo: "CRPS / JRPS", def: "Conselho de Recursos da Previdência Social / Junta de Recursos — é o órgão que julga os recursos administrativos dentro do próprio INSS." },
+  { termo: "Exigência", def: "Quando o INSS pede documentos adicionais antes de tomar a decisão. Tem prazo para ser cumprida." },
+  { termo: "Indeferimento", def: "Quando o INSS nega o pedido do benefício. Pode ser contestado por recurso." },
+  { termo: "Instrução Processual", def: "Fase do processo onde se reúnem as provas — pode incluir perícias, audiências e documentos. Serve para dar ao juiz todas as informações para decidir." },
+  { termo: "Laudo Pericial", def: "O relatório escrito pelo médico perito após a avaliação. É a principal prova médica usada pelo juiz para tomar a decisão." },
+  { termo: "LOAS", def: "Lei Orgânica da Assistência Social — a lei que garante o BPC para idosos e pessoas com deficiência." },
+  { termo: "Perito", def: "Médico especialista nomeado pelo Tribunal (no caso judicial) ou pelo INSS (no caso administrativo) para avaliar a condição de saúde do segurado." },
+  { termo: "Perícia Administrativa", def: "Avaliação médica feita pelo perito do próprio INSS, na sede do INSS. Determina se o segurado tem incapacidade para trabalhar." },
+  { termo: "Perícia Judicial", def: "Avaliação médica feita por perito nomeado pelo juiz, independente do INSS. O laudo vai diretamente para o processo judicial." },
+  { termo: "Precatório", def: "Forma de pagamento dos valores maiores devidos pelo governo. Tem uma fila anual e pode demorar mais para ser pago." },
+  { termo: "Recurso Administrativo", def: "A contestação feita dentro do próprio INSS, pedindo que ele reveja a decisão de negar o benefício. É obrigatório antes de ir à Justiça." },
+  { termo: "Recurso de Apelação", def: "O recurso enviado ao Tribunal após a sentença do juiz, pedindo que a decisão seja revisada por um grupo de juízes superiores." },
+  { termo: "Requerimento", def: "O pedido formal feito ao INSS para concessão do benefício. É o primeiro passo do processo." },
+  { termo: "RPV (Requisição de Pequeno Valor)", def: "Forma de pagamento dos valores menores devidos pelo INSS/Governo. Costuma ser mais rápida que o Precatório." },
+  { termo: "Sentença", def: "A decisão final do juiz de 1ª instância sobre o processo. Pode ser favorável (concede o benefício), parcial ou desfavorável (nega)." },
+  { termo: "TRF (Tribunal Regional Federal)", def: "O tribunal responsável por revisar as decisões dos juízes federais. É a 2ª instância — acima do juiz, abaixo do STJ e STF." },
+];
+
+// ══════════════════════════════════════════════
+// REGRAS DE ATENDIMENTO
+// ══════════════════════════════════════════════
+const regras = [
+  {
+    titulo: "🕐 Tempo de Resposta e Prioridades",
+    itens: [
+      "Responder toda mensagem nova em até *30 minutos* no horário de funcionamento",
+      "Casos marcados como URGENTE devem ser resolvidos em até *4 horas úteis*",
+      "Clientes com perícia agendada nos próximos 3 dias têm prioridade máxima",
+      "Nunca deixar mensagem de cliente sem resposta até o final do expediente",
+    ],
+    alerta: "⚠️ Não existe 'vi e esqueci' — todo contato precisa ser registrado na planilha!"
+  },
+  {
+    titulo: "📝 Registro Obrigatório na Planilha",
+    itens: [
+      "Registrar TODO atendimento: data, nome do cliente, status e observação",
+      "Campo de observações é obrigatório para casos Urgentes, Em Andamento e Aguardando",
+      "Informar de quem recebeu o andamento (ex: 'André me passou o andamento')",
+      "Atualizar o status ao final de cada conversa — nunca deixar como 'Em Andamento' sem motivo",
+    ],
+    alerta: ""
+  },
+  {
+    titulo: "📞 Encaminhamento para Advogados",
+    itens: [
+      "Encaminhar ao advogado responsável pela área (Previdenciário → André ou Rafaela; Trabalhista → Leandro; Cível → Leandro ou Rafaela)",
+      "Ao encaminhar, enviar mensagem interna com: nome do cliente, número de contato e resumo da dúvida",
+      "Informar ao cliente que o advogado retornará — dar prazo claro (preferencialmente no mesmo dia)",
+      "Não comprometer datas ou resultados em nome dos advogados sem autorização",
+    ],
+    alerta: ""
+  },
+  {
+    titulo: "🚫 O que NÃO dizer ao cliente",
+    itens: [
+      "Nunca prometer resultado ou prazo para sentença/decisão",
+      "Nunca dizer 'você vai ganhar' ou 'é certeza' — mesmo que o caso seja forte",
+      "Nunca dar opinião jurídica — isso é responsabilidade dos advogados",
+      "Nunca revelar informações de outros clientes",
+    ],
+    alerta: "⚠️ Essas regras existem para proteger o cliente e o escritório!"
+  },
+  {
+    titulo: "💬 Comunicação com o Cliente",
+    itens: [
+      "Sempre tratar o cliente pelo nome e com respeito",
+      "Usar linguagem simples — evitar termos jurídicos sem explicar",
+      "Ser empático(a) — muitos clientes estão passando por situações difíceis",
+      "Usar as mensagens deste sistema para manter padrão e clareza",
+    ],
+    alerta: ""
+  }
+];
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let currentStep = 0;
+let selectedSub = null;
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+window.onload = () => {
+  buildGlossario();
+  buildRegras();
+  buscar(); // init search with empty
+};
+
+// ══════════════════════════════════════════════
+// PAGE NAVIGATION
+// ══════════════════════════════════════════════
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ══════════════════════════════════════════════
+// TIMELINE
+// ══════════════════════════════════════════════
+function selectStep(n) {
+  currentStep = n;
+  document.getElementById('etapaSelect').value = n;
+  updateTimeline();
+  buildSubstages(n);
+  checkReady();
+}
+
+function updateTimeline() {
+  for (let i = 1; i <= 8; i++) {
+    const el = document.getElementById('step-' + i);
+    el.className = 'step';
+    if (i < currentStep) el.classList.add('done');
+    else if (i === currentStep) el.classList.add('current');
+    else if (i === currentStep + 1) el.classList.add('next');
+    else el.classList.add('pending');
+  }
+}
+
+function onEtapaChange() {
+  const val = parseInt(document.getElementById('etapaSelect').value);
+  if (val) selectStep(val);
+  else {
+    currentStep = 0;
+    updateTimeline();
+    document.getElementById('substageSection').style.display = 'none';
+    document.getElementById('msgOutput').classList.remove('show');
+    checkReady();
+  }
+}
+
+function buildSubstages(n) {
+  if (!dados[n]) return;
+  const d = dados[n];
+  const section = document.getElementById('substageSection');
+  const content = document.getElementById('substageContent');
+  selectedSub = null;
+
+  content.innerHTML = `
+    <div class="substage-title">
+      <span class="substage-badge">Etapa ${n}</span>
+      ${d.nome}
+    </div>
+    <div class="substage-desc">${d.descricao} — selecione a situação específica do cliente:</div>
+    <div class="substage-options">
+      ${d.subs.map(s => `
+        <label class="substage-option" id="opt-${s.id}" onclick="selectSub('${s.id}', ${n})">
+          <input type="radio" name="sub" value="${s.id}" onchange="selectSub('${s.id}', ${n})">
+          <div>
+            <div class="opt-label">${s.nome}</div>
+            <div class="opt-desc">${s.desc}</div>
+          </div>
+        </label>
+      `).join('')}
+    </div>
+  `;
+  section.style.display = 'block';
+  document.getElementById('msgOutput').classList.remove('show');
+}
+
+function selectSub(subId, etapa) {
+  selectedSub = subId;
+  document.querySelectorAll('.substage-option').forEach(o => o.classList.remove('selected'));
+  const el = document.getElementById('opt-' + subId);
+  if (el) el.classList.add('selected');
+  checkReady();
+}
+
+function onFormChange() {
+  checkReady();
+}
+
+function checkReady() {
+  const nome = document.getElementById('nomeCliente').value.trim();
+  const btn = document.getElementById('btnGerar');
+  btn.disabled = !(nome && currentStep && selectedSub);
+}
+
+// ══════════════════════════════════════════════
+// MESSAGE GENERATION
+// ══════════════════════════════════════════════
+function gerarMensagem() {
+  const nome = document.getElementById('nomeCliente').value.trim();
+  const atendente = document.getElementById('atendenteSelect').value;
+  const etapa = currentStep;
+  const subId = selectedSub;
+
+  const sub = dados[etapa].subs.find(s => s.id === subId);
+  if (!sub) return;
+
+  const msg = sub.msg(nome, atendente);
+  document.getElementById('msgBox').textContent = msg;
+  document.getElementById('msgOutput').classList.add('show');
+  document.getElementById('btnCopiar').textContent = '📋 Copiar mensagem';
+  document.getElementById('btnCopiar').className = 'btn-copiar';
+  document.getElementById('msgOutput').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function copiarMensagem() {
+  const msg = document.getElementById('msgBox').textContent;
+  navigator.clipboard.writeText(msg).then(() => {
+    const btn = document.getElementById('btnCopiar');
+    btn.textContent = '✅ Copiado!';
+    btn.className = 'btn-copiar copiado';
+    setTimeout(() => {
+      btn.textContent = '📋 Copiar mensagem';
+      btn.className = 'btn-copiar';
+    }, 2500);
+  });
+}
+
+// ══════════════════════════════════════════════
+// SEARCH
+// ══════════════════════════════════════════════
+function buscar() {
+  const q = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+  const container = document.getElementById('searchResults');
+  const results = [];
+
+  Object.entries(dados).forEach(([etNum, et]) => {
+    et.subs.forEach(sub => {
+      const haystack = (et.nome + ' ' + sub.nome + ' ' + sub.desc).toLowerCase();
+      if (!q || haystack.includes(q)) {
+        results.push({ etapa: et.nome, etNum, sub });
+      }
+    });
+  });
+
+  if (results.length === 0) {
+    container.innerHTML = '<div class="no-results">🔍 Nenhuma situação encontrada para "<strong>' + q + '</strong>"</div>';
+    return;
+  }
+
+  container.innerHTML = results.map(r => `
+    <div class="search-result" onclick="irParaEtapa(${r.etNum}, '${r.sub.id}')">
+      <div class="sr-stage">Etapa ${r.etNum} — ${r.etapa}</div>
+      <div class="sr-name">${r.sub.nome}</div>
+      <div class="sr-desc">${r.sub.desc}</div>
+    </div>
+  `).join('');
+}
+
+function irParaEtapa(etapa, subId) {
+  showPageByName('linha');
+  setTimeout(() => {
+    selectStep(etapa);
+    setTimeout(() => selectSub(subId, etapa), 100);
+  }, 50);
+}
+
+function showPageByName(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelector('.tab').classList.add('active');
+}
+
+// ══════════════════════════════════════════════
+// GLOSSÁRIO
+// ══════════════════════════════════════════════
+function buildGlossario() {
+  const sorted = [...glossario].sort((a, b) => a.termo.localeCompare(b.termo));
+  let html = '';
+  let lastLetter = '';
+  sorted.forEach(item => {
+    const letter = item.termo[0].toUpperCase();
+    if (letter !== lastLetter) {
+      html += `<div class="section-divider">${letter}</div>`;
+      lastLetter = letter;
+    }
+    html += `
+      <div class="glossario-item">
+        <div class="glossario-term">${item.termo}</div>
+        <div class="glossario-def">${item.def}</div>
+      </div>
+    `;
+  });
+  document.getElementById('glossarioContent').innerHTML = html;
+}
+
+// ══════════════════════════════════════════════
+// REGRAS
+// ══════════════════════════════════════════════
+function buildRegras() {
+  const html = regras.map(r => `
+    <div class="regra-card">
+      <div class="regra-header">${r.titulo}</div>
+      <div class="regra-body">
+        ${r.itens.map(item => `
+          <div class="regra-item">
+            <span class="regra-bullet">›</span>
+            <span>${item}</span>
+          </div>
+        `).join('')}
+        ${r.alerta ? `<div class="regra-alert">${r.alerta}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('regrasContent').innerHTML = html;
+}
+</script>
+</body>
+</html>
